@@ -6,7 +6,7 @@ unit MainWindow;
 interface
 
 uses
-	QuickDraw, MemTypes, OSIntf, ToolIntf;
+	Memory, QuickDraw, OSUtils, OSEvents, ToolUtils, Packages;
 
 function CreateMainWindow (title: Str255; bounds: Rect): WindowPtr;
 procedure RunEventLoop (w: WindowPtr);

@@ -4,11 +4,7 @@ unit SoundGenerator;
 interface
 uses
 	Sound;
-
-const
-	squareWaveSynth = 1;
-	freqDurationCmd = 40;
-
+	
 type
 	NoteList = array[1..8] of Integer;
 
