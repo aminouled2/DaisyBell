@@ -1,51 +1,70 @@
-{I have no idea what im doing lol}
 unit SoundGenerator;
 
 interface
-uses
-	Sound;
-	
-type
-	NoteList = array[1..8] of Integer;
 
-function OpenSoundChannel: OSErr;
+  uses
+    Sound;
 
-function PlayTone (freq, duration: Integer): OSErr;
+  const
+    kMiddleC = 60; 
+	kMaxNotes = 64; { wenn nicht reicht einfach mehr lol }
 
-function PlayNotes (freqs: NoteList; noteCount, duration: Integer): OSErr;
+  type
+    NoteList = array[1..kMaxNotes] of Integer;
+	DurationList = array[1..kMaxNotes] of Integer;
 
-procedure CloseSoundChannel;
+  function OpenSoundChannel: OSErr;
+  function PlayTone(midiNote, duration: Integer): OSErr;
+  function PlaySequence(notes: NoteList; durations: DurationList; noteCount: Integer): OSErr;
+  procedure CloseSoundChannel;
 
 implementation
 
-var
-	gChan: SndChannelPtr;
+  var
+    gChan: SndChannelPtr;
 
-function OpenSoundChannel: OSErr;
+  function OpenSoundChannel: OSErr;
+  begin
+    OpenSoundChannel := SndNewChannel(gChan, squareWaveSynth, 0, NIL);
+  end;
 
-	begin
-		OpenSoundChannel := SndNewChannel(gChan, squareWaveSynth, 0, nil);
-	end;
+  function PlayTone(midiNote, duration: Integer): OSErr;
+  var
+    cmd: SndCommand;
+    err: OSErr;
+  begin
+    cmd.cmd := freqDurationCmd;
+    cmd.param1 := duration;
+    cmd.param2 := midiNote;
+    err := SndDoCommand(gChan, cmd, FALSE);  
 
-function PlayTone (freq, duration: Integer): OSErr;
-	var
-		cmd: SndCommand;
-	begin
-		cmd.cmd := freqDurationCmd;
-		cmd.param1 := duration;
-		cmd.param2 := freq;
-		PlayTone := SndDoCommand(gChan, cmd, TRUE);
-	end;
+    if err = noErr then
+    begin
+      cmd.cmd := quietCmd;     
+      cmd.param1 := 0;
+      cmd.param2 := 0;
+      err := SndDoCommand(gChan, cmd, FALSE);
+    end;
 
-function PlayNotes (freqs: NoteList; noteCount, duration: Integer): OSErr;
-	var
-		i: Integer;
-		err: OSErr;
-	begin
-		err := noErr;
-		for i := 1 to noteCount do
-			err := PlayTone(freqs[i], duration);
-		PlayNotes := err;
-	end;
+    PlayTone := err;
+  end;
+
+  function PlaySequence(notes: NoteList; durations: DurationList; noteCount: Integer): OSErr;
+  var
+    i: Integer;
+    err: OSErr;
+  begin
+    err := noErr;
+    for i := 1 to noteCount do
+      err := PlayTone(notes[i], durations[i]);
+    PlaySequence := err;
+  end;
+
+  procedure CloseSoundChannel;
+  var
+    err: OSErr;
+  begin
+    err := SndDisposeChannel(gChan, FALSE);
+  end;
 
 end.
